@@ -25,7 +25,7 @@ import { applySectionPrice } from "@/lib/price-utils";
 import { readTableSession } from "@/components/frontend/branch-session";
 import { apiUrl } from "@/lib/api";
 
-const PRODUCTS_REFRESH_INTERVAL_MS = 30_000;
+const PRODUCTS_REFRESH_INTERVAL_MS = 5_000;
 
 function buildCardBackground(product: Product) {
   if (!product.imageUrl) {
@@ -108,9 +108,9 @@ export default function ProductsPage() {
       if (cached) {
         setPageData(cached);
         setIsLoading(false);
-        return;
+      } else {
+        setIsLoading(true);
       }
-      setIsLoading(true);
       setErrorMessage("");
 
       try {
@@ -122,7 +122,9 @@ export default function ProductsPage() {
           query.set("categoryName", categoryNameFromQuery);
         }
 
-        const response = await fetch(apiUrl(`/api/products-data?${query.toString()}`));
+        const response = await fetch(apiUrl(`/api/products-data?${query.toString()}`), {
+          cache: "no-store",
+        });
         if (!response.ok) {
           throw new Error("Failed to load products");
         }
@@ -175,7 +177,9 @@ export default function ProductsPage() {
           query.set("categoryName", categoryNameFromQuery);
         }
 
-        const response = await fetch(apiUrl(`/api/products-data?${query.toString()}`));
+        const response = await fetch(apiUrl(`/api/products-data?${query.toString()}`), {
+          cache: "no-store",
+        });
         if (!response.ok) {
           throw new Error("Failed to load products");
         }
@@ -200,13 +204,18 @@ export default function ProductsPage() {
         void refreshPageData();
       }
     };
+    const handleWindowFocus = () => {
+      void refreshPageData();
+    };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleWindowFocus);
 
     return () => {
       isDisposed = true;
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleWindowFocus);
     };
   }, [branchId, categoryId, categoryNameFromQuery]);
 

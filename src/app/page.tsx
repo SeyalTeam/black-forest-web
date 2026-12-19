@@ -46,7 +46,7 @@ function readCookieValue(value?: string) {
 async function fetchHomePageData(branchId: string): Promise<HomePageData | null> {
   try {
     const url = apiUrl(`/api/home-data${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ""}`);
-    const response = await fetch(url, { next: { revalidate: 30 } });
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return null;
     return (await response.json()) as HomePageData;
   } catch (error) {

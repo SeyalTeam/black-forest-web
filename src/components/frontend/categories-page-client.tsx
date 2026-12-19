@@ -96,6 +96,7 @@ export default function CategoriesPageClient({
       try {
         const response = await fetch(
           apiUrl(`/api/categories-data?branchId=${encodeURIComponent(branchId)}`),
+          { cache: "no-store" },
         );
         if (!response.ok) {
           throw new Error("Failed to load categories");

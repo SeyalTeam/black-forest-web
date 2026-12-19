@@ -33,7 +33,7 @@ function readCookieValue(value?: string) {
 async function fetchCategoriesPageData(branchId: string): Promise<CategoriesPageData | null> {
   try {
     const url = apiUrl(`/api/categories-data${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ""}`);
-    const response = await fetch(url, { next: { revalidate: 60 } });
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return null;
     return (await response.json()) as CategoriesPageData;
   } catch (error) {
